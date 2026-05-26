@@ -1,97 +1,31 @@
-This is a new [**React Native**](https://reactnative.dev) project, bootstrapped using [`@react-native-community/cli`](https://github.com/react-native-community/cli).
+# TaskApp - Offline-First
 
-# Getting Started
+## Arquitectura Offline-First
+La aplicación implementa una arquitectura "Offline-First" utilizando **WatermelonDB**. 
+Esto significa que la base de datos local es la única fuente de la verdad para la Interfaz de Usuario (UI). 
+- Cuando la aplicación inicia y detecta que la BD local está vacía, consume la API externa (`https://dummyjson.com/todos`) y guarda los datos en WatermelonDB.
+- Toda la UI se renderiza reactivamente a partir de la BD local utilizando `withObservables`.
+- Las mutaciones (como marcar una tarea completada o adjuntar una foto) impactan directamente la base local y actualizan el UI instantáneamente (Optimistic Updates).
 
-> **Note**: Make sure you have completed the [Set Up Your Environment](https://reactnative.dev/docs/set-up-your-environment) guide before proceeding.
+## Clean Architecture
+El proyecto está dividido en capas lógicas dentro de la carpeta `src`:
+- **domain**: Contiene las entidades y modelos puros.
+- **data**: Configuración de WatermelonDB (`schema.ts`, `index.ts`), Modelos reactivos, y API de red.
+- **presentation**: Componentes de UI, Pantallas (`HomeScreen`) y Manejo de Estado global (`taskStore.ts` con Zustand).
 
-## Step 1: Start Metro
+## Manejo de Estado (Zustand + WatermelonDB)
+Se optó por **WatermelonDB** debido a su alto rendimiento al manejar colecciones grandes de datos en React Native, operando con SQLite bajo el capó.
+Se utilizó **Zustand** para controlar el estado efímero y global de la interfaz, en específico, los filtros de la lista ("Todas", "Pendientes", "Completadas"), permitiendo consultas dinámicas y limpias hacia la BD.
 
-First, you will need to run **Metro**, the JavaScript build tool for React Native.
+## Módulos Nativos
+Se incluyen dos módulos nativos custom:
+- `AvatarViewManager`: Un ViewManager de Android que renderiza de manera nativa un avatar con las iniciales del usuario y un color de fondo generado algorítmicamente a partir de un hash de su nombre.
+- `CameraModule`: Un Native Module de Android que orquesta el Intent a la cámara del dispositivo, administra permisos y FileProviders, y almacena la foto tomada en el almacenamiento local para ser persistida por WatermelonDB.
 
-To start the Metro dev server, run the following command from the root of your React Native project:
+## Ejecución
+1. Conectar dispositivo Android o iniciar Emulador.
+2. `npx react-native run-android` o bien usar Android Studio.
+*(Nota: El soporte de iOS requiere Xcode, el cual no está completamente configurado en esta máquina)*
 
-```sh
-# Using npm
-npm start
-
-# OR using Yarn
-yarn start
-```
-
-## Step 2: Build and run your app
-
-With Metro running, open a new terminal window/pane from the root of your React Native project, and use one of the following commands to build and run your Android or iOS app:
-
-### Android
-
-```sh
-# Using npm
-npm run android
-
-# OR using Yarn
-yarn android
-```
-
-### iOS
-
-For iOS, remember to install CocoaPods dependencies (this only needs to be run on first clone or after updating native deps).
-
-The first time you create a new project, run the Ruby bundler to install CocoaPods itself:
-
-```sh
-bundle install
-```
-
-Then, and every time you update your native dependencies, run:
-
-```sh
-bundle exec pod install
-```
-
-For more information, please visit [CocoaPods Getting Started guide](https://guides.cocoapods.org/using/getting-started.html).
-
-```sh
-# Using npm
-npm run ios
-
-# OR using Yarn
-yarn ios
-```
-
-If everything is set up correctly, you should see your new app running in the Android Emulator, iOS Simulator, or your connected device.
-
-This is one way to run your app — you can also build it directly from Android Studio or Xcode.
-
-## Step 3: Modify your app
-
-Now that you have successfully run the app, let's make changes!
-
-Open `App.tsx` in your text editor of choice and make some changes. When you save, your app will automatically update and reflect these changes — this is powered by [Fast Refresh](https://reactnative.dev/docs/fast-refresh).
-
-When you want to forcefully reload, for example to reset the state of your app, you can perform a full reload:
-
-- **Android**: Press the <kbd>R</kbd> key twice or select **"Reload"** from the **Dev Menu**, accessed via <kbd>Ctrl</kbd> + <kbd>M</kbd> (Windows/Linux) or <kbd>Cmd ⌘</kbd> + <kbd>M</kbd> (macOS).
-- **iOS**: Press <kbd>R</kbd> in iOS Simulator.
-
-## Congratulations! :tada:
-
-You've successfully run and modified your React Native App. :partying_face:
-
-### Now what?
-
-- If you want to add this new React Native code to an existing application, check out the [Integration guide](https://reactnative.dev/docs/integration-with-existing-apps).
-- If you're curious to learn more about React Native, check out the [docs](https://reactnative.dev/docs/getting-started).
-
-# Troubleshooting
-
-If you're having issues getting the above steps to work, see the [Troubleshooting](https://reactnative.dev/docs/troubleshooting) page.
-
-# Learn More
-
-To learn more about React Native, take a look at the following resources:
-
-- [React Native Website](https://reactnative.dev) - learn more about React Native.
-- [Getting Started](https://reactnative.dev/docs/environment-setup) - an **overview** of React Native and how setup your environment.
-- [Learn the Basics](https://reactnative.dev/docs/getting-started) - a **guided tour** of the React Native **basics**.
-- [Blog](https://reactnative.dev/blog) - read the latest official React Native **Blog** posts.
-- [`@facebook/react-native`](https://github.com/facebook/react-native) - the Open Source; GitHub **repository** for React Native.
+## Uso de IA
+Esta aplicación fue desarrollada e iterada con la asistencia de Inteligencia Artificial (Gemini), generando componentes, arquitectura, integración nativa de Android JSI/Modulos y procesos de CI/Release.
